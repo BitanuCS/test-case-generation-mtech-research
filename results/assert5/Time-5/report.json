@@ -1,0 +1,57 @@
+{
+  "bug": "Time-5",
+  "setting": "assert5",
+  "detected": false,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 9.8,
+  "oracles": {
+    "prefixes": 122,
+    "with_focal_method": 122,
+    "predicted": 122
+  },
+  "tests": {
+    "written": 122,
+    "precompile_dropped": 24,
+    "kept_on_fixed": 44,
+    "false_alarms_removed": 78,
+    "assertions_commented_out": 0
+  },
+  "detection_rows": [
+    {
+      "project_id": "Time",
+      "version_id": "5f",
+      "test_suite_source": "assert5",
+      "test_id": "1",
+      "test_classification": "Pass",
+      "num_trigger": "0"
+    }
+  ],
+  "standard_metrics": {
+    "coverage": {
+      "lines_total": 288,
+      "lines_covered": 119,
+      "branches_total": 64,
+      "branches_covered": 27,
+      "line": 0.413,
+      "branch": 0.422
+    },
+    "major_mutation": {
+      "generated": 550,
+      "covered": 550,
+      "killed": 387,
+      "score": 0.704
+    }
+  },
+  "seconds": 692.0,
+  "classes": [
+    {
+      "status": "ok",
+      "detected": false
+    }
+  ]
+}

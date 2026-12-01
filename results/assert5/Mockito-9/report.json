@@ -1,0 +1,57 @@
+{
+  "bug": "Mockito-9",
+  "setting": "assert5",
+  "detected": false,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 0.0,
+  "oracles": {
+    "prefixes": 1,
+    "with_focal_method": 0,
+    "predicted": 1
+  },
+  "tests": {
+    "written": 1,
+    "precompile_dropped": 0,
+    "kept_on_fixed": 1,
+    "false_alarms_removed": 0,
+    "assertions_commented_out": 0
+  },
+  "detection_rows": [
+    {
+      "project_id": "Mockito",
+      "version_id": "9f",
+      "test_suite_source": "assert5",
+      "test_id": "1",
+      "test_classification": "Pass",
+      "num_trigger": "0"
+    }
+  ],
+  "standard_metrics": {
+    "coverage": {
+      "lines_total": 4,
+      "lines_covered": 1,
+      "branches_total": 2,
+      "branches_covered": 0,
+      "line": 0.25,
+      "branch": 0.0
+    },
+    "major_mutation": {
+      "generated": 2,
+      "covered": 2,
+      "killed": 2,
+      "score": 1.0
+    }
+  },
+  "seconds": 313.8,
+  "classes": [
+    {
+      "status": "ok",
+      "detected": false
+    }
+  ]
+}

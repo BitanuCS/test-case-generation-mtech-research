@@ -1,0 +1,57 @@
+{
+  "bug": "Csv-4",
+  "setting": "assert5",
+  "detected": true,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 2.8,
+  "oracles": {
+    "prefixes": 30,
+    "with_focal_method": 30,
+    "predicted": 30
+  },
+  "tests": {
+    "written": 30,
+    "precompile_dropped": 6,
+    "kept_on_fixed": 9,
+    "false_alarms_removed": 21,
+    "assertions_commented_out": 0
+  },
+  "detection_rows": [
+    {
+      "project_id": "Csv",
+      "version_id": "4f",
+      "test_suite_source": "assert5",
+      "test_id": "1",
+      "test_classification": "Fail",
+      "num_trigger": "2"
+    }
+  ],
+  "standard_metrics": {
+    "coverage": {
+      "lines_total": 100,
+      "lines_covered": 8,
+      "branches_total": 52,
+      "branches_covered": 0,
+      "line": 0.08,
+      "branch": 0.0
+    },
+    "major_mutation": {
+      "generated": 69,
+      "covered": 69,
+      "killed": 40,
+      "score": 0.58
+    }
+  },
+  "seconds": 115.9,
+  "classes": [
+    {
+      "status": "ok",
+      "detected": true
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "bug": "Lang-19",
+  "setting": "assert5",
+  "detected": false,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 3.5,
+  "oracles": {
+    "prefixes": 22,
+    "with_focal_method": 22,
+    "predicted": 22
+  },
+  "tests": {
+    "written": 22,
+    "precompile_dropped": 0,
+    "kept_on_fixed": 0,
+    "false_alarms_removed": 22,
+    "assertions_commented_out": 0
+  },
+  "error": "no AsserT5 test survived on the fixed version",
+  "seconds": 27.2,
+  "classes": [
+    {
+      "status": "error",
+      "detected": false
+    }
+  ]
+}

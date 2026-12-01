@@ -1,0 +1,57 @@
+{
+  "bug": "Gson-2",
+  "setting": "assert5",
+  "detected": false,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 5.7,
+  "oracles": {
+    "prefixes": 91,
+    "with_focal_method": 6,
+    "predicted": 91
+  },
+  "tests": {
+    "written": 91,
+    "precompile_dropped": 20,
+    "kept_on_fixed": 16,
+    "false_alarms_removed": 75,
+    "assertions_commented_out": 0
+  },
+  "detection_rows": [
+    {
+      "project_id": "Gson",
+      "version_id": "2f",
+      "test_suite_source": "assert5",
+      "test_id": "1",
+      "test_classification": "Pass",
+      "num_trigger": "0"
+    }
+  ],
+  "standard_metrics": {
+    "coverage": {
+      "lines_total": 454,
+      "lines_covered": 118,
+      "branches_total": 192,
+      "branches_covered": 14,
+      "line": 0.26,
+      "branch": 0.073
+    },
+    "major_mutation": {
+      "generated": 266,
+      "covered": 266,
+      "killed": 248,
+      "score": 0.932
+    }
+  },
+  "seconds": 150.5,
+  "classes": [
+    {
+      "status": "ok",
+      "detected": false
+    }
+  ]
+}

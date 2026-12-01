@@ -1,0 +1,57 @@
+{
+  "bug": "JxPath-1",
+  "setting": "assert5",
+  "detected": true,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 32.5,
+  "oracles": {
+    "prefixes": 312,
+    "with_focal_method": 312,
+    "predicted": 312
+  },
+  "tests": {
+    "written": 312,
+    "precompile_dropped": 26,
+    "kept_on_fixed": 113,
+    "false_alarms_removed": 199,
+    "assertions_commented_out": 0
+  },
+  "detection_rows": [
+    {
+      "project_id": "JxPath",
+      "version_id": "1f",
+      "test_suite_source": "assert5",
+      "test_id": "1",
+      "test_classification": "Fail",
+      "num_trigger": "4"
+    }
+  ],
+  "standard_metrics": {
+    "coverage": {
+      "lines_total": 773,
+      "lines_covered": 326,
+      "branches_total": 562,
+      "branches_covered": 192,
+      "line": 0.422,
+      "branch": 0.342
+    },
+    "major_mutation": {
+      "generated": 832,
+      "covered": 832,
+      "killed": 649,
+      "score": 0.78
+    }
+  },
+  "seconds": 1265.0,
+  "classes": [
+    {
+      "status": "ok",
+      "detected": true
+    }
+  ]
+}

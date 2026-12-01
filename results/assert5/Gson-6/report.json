@@ -1,0 +1,32 @@
+{
+  "bug": "Gson-6",
+  "setting": "assert5",
+  "detected": false,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 0.5,
+  "oracles": {
+    "prefixes": 4,
+    "with_focal_method": 4,
+    "predicted": 4
+  },
+  "tests": {
+    "written": 4,
+    "precompile_dropped": 2,
+    "kept_on_fixed": 0,
+    "false_alarms_removed": 4,
+    "assertions_commented_out": 0
+  },
+  "error": "no AsserT5 test survived on the fixed version",
+  "seconds": 26.4,
+  "classes": [
+    {
+      "status": "error",
+      "detected": false
+    }
+  ]
+}

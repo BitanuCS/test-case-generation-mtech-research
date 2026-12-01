@@ -1,0 +1,57 @@
+{
+  "bug": "Chart-12",
+  "setting": "assert5",
+  "detected": false,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 6.0,
+  "oracles": {
+    "prefixes": 61,
+    "with_focal_method": 61,
+    "predicted": 61
+  },
+  "tests": {
+    "written": 61,
+    "precompile_dropped": 13,
+    "kept_on_fixed": 17,
+    "false_alarms_removed": 44,
+    "assertions_commented_out": 0
+  },
+  "detection_rows": [
+    {
+      "project_id": "Chart",
+      "version_id": "12f",
+      "test_suite_source": "assert5",
+      "test_id": "1",
+      "test_classification": "Pass",
+      "num_trigger": "0"
+    }
+  ],
+  "standard_metrics": {
+    "coverage": {
+      "lines_total": 190,
+      "lines_covered": 116,
+      "branches_total": 84,
+      "branches_covered": 41,
+      "line": 0.611,
+      "branch": 0.488
+    },
+    "major_mutation": {
+      "generated": 238,
+      "covered": 238,
+      "killed": 106,
+      "score": 0.445
+    }
+  },
+  "seconds": 1003.2,
+  "classes": [
+    {
+      "status": "ok",
+      "detected": false
+    }
+  ]
+}

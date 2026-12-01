@@ -1,6 +1,10 @@
 """AsserT5 inference (run with TOGA's venv: torch + transformers + javalang).
 
-  <toga>/.venv/bin/python scripts/assert5_predict.py <inputs.jsonl> <outputs.jsonl>
+  <toga>/.venv/bin/python scripts/assert5_predict.py <inputs.jsonl> <outputs.jsonl>          (all on this machine)
+  <toga>/.venv/bin/python scripts/assert5_predict.py encode <inputs.jsonl> <outputs.jsonl>   (adds input_ids)
+  <toga>/.venv/bin/python scripts/assert5_predict.py decode <inputs.jsonl> <outputs.jsonl>   (output_ids -> text)
+The encode/decode modes are for the Colab split (colab/assert5_generate.ipynb runs only the model
+on the token ids), so the SAME tokenizer is used as in a local run.
 
 AsserT5 (Primbs, Fein, Fraser; AST 2025; zenodo 14703162, huggingface se2p/AsserT5) is CodeT5-large
 fine-tuned to write ONE assertion for a test whose assertion is masked. We use the authors'
@@ -92,5 +96,38 @@ def main(inp, outp):
             f.flush()
 
 
+def encode(inp, outp):
+    tok = AutoTokenizer.from_pretrained(BASE, model_max_length=MAX_IN)
+    with open(outp, "w") as f:
+        for line in open(inp):
+            r = json.loads(line)
+            if "test_method" not in r:                  # bug without prefixes: keep its error as it is
+                f.write(json.dumps(r) + "\n")
+                continue
+            try:
+                text = model_input(r["test_method"], r.get("focal_method", ""))
+                r.update(model_input=text, input_ids=tok([text], truncation=True)["input_ids"][0])
+            except Exception as e:                       # javalang cannot tokenize it
+                r.update(model_input=None, input_ids=None, error=f"tokenize: {e}")
+            f.write(json.dumps(r) + "\n")
+
+
+def decode(inp, outp):
+    tok = AutoTokenizer.from_pretrained(BASE, model_max_length=MAX_IN)
+    with open(outp, "w") as f:
+        for line in open(inp):
+            r = json.loads(line)
+            ids = r.pop("output_ids", None)
+            if ids is not None:
+                pred = tok.batch_decode([ids], skip_special_tokens=True, clean_up_tokenization_spaces=True)[0]
+                r["prediction"] = " ".join(pred.strip().split())
+            else:
+                r["prediction"] = None
+            f.write(json.dumps(r) + "\n")
+
+
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    if sys.argv[1] in ("encode", "decode"):
+        {"encode": encode, "decode": decode}[sys.argv[1]](sys.argv[2], sys.argv[3])
+    else:
+        main(sys.argv[1], sys.argv[2])

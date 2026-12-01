@@ -1,0 +1,57 @@
+{
+  "bug": "JacksonDatabind-8",
+  "setting": "assert5",
+  "detected": false,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 3.8,
+  "oracles": {
+    "prefixes": 46,
+    "with_focal_method": 42,
+    "predicted": 46
+  },
+  "tests": {
+    "written": 46,
+    "precompile_dropped": 20,
+    "kept_on_fixed": 12,
+    "false_alarms_removed": 34,
+    "assertions_commented_out": 0
+  },
+  "detection_rows": [
+    {
+      "project_id": "JacksonDatabind",
+      "version_id": "8f",
+      "test_suite_source": "assert5",
+      "test_id": "1",
+      "test_classification": "Pass",
+      "num_trigger": "0"
+    }
+  ],
+  "standard_metrics": {
+    "coverage": {
+      "lines_total": 123,
+      "lines_covered": 60,
+      "branches_total": 72,
+      "branches_covered": 22,
+      "line": 0.488,
+      "branch": 0.306
+    },
+    "major_mutation": {
+      "generated": 135,
+      "covered": 135,
+      "killed": 77,
+      "score": 0.57
+    }
+  },
+  "seconds": 327.4,
+  "classes": [
+    {
+      "status": "ok",
+      "detected": false
+    }
+  ]
+}

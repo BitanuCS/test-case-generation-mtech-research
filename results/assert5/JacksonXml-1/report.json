@@ -1,0 +1,57 @@
+{
+  "bug": "JacksonXml-1",
+  "setting": "assert5",
+  "detected": false,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 0.1,
+  "oracles": {
+    "prefixes": 3,
+    "with_focal_method": 1,
+    "predicted": 3
+  },
+  "tests": {
+    "written": 3,
+    "precompile_dropped": 0,
+    "kept_on_fixed": 2,
+    "false_alarms_removed": 1,
+    "assertions_commented_out": 0
+  },
+  "detection_rows": [
+    {
+      "project_id": "JacksonXml",
+      "version_id": "1f",
+      "test_suite_source": "assert5",
+      "test_id": "1",
+      "test_classification": "Pass",
+      "num_trigger": "0"
+    }
+  ],
+  "standard_metrics": {
+    "coverage": {
+      "lines_total": 297,
+      "lines_covered": 4,
+      "branches_total": 149,
+      "branches_covered": 1,
+      "line": 0.013,
+      "branch": 0.007
+    },
+    "major_mutation": {
+      "generated": 340,
+      "covered": 340,
+      "killed": 340,
+      "score": 1.0
+    }
+  },
+  "seconds": 74.8,
+  "classes": [
+    {
+      "status": "ok",
+      "detected": false
+    }
+  ]
+}

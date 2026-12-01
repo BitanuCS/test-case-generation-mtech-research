@@ -1,0 +1,57 @@
+{
+  "bug": "Compress-12",
+  "setting": "assert5",
+  "detected": false,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 2.8,
+  "oracles": {
+    "prefixes": 32,
+    "with_focal_method": 32,
+    "predicted": 32
+  },
+  "tests": {
+    "written": 32,
+    "precompile_dropped": 2,
+    "kept_on_fixed": 18,
+    "false_alarms_removed": 14,
+    "assertions_commented_out": 0
+  },
+  "detection_rows": [
+    {
+      "project_id": "Compress",
+      "version_id": "12f",
+      "test_suite_source": "assert5",
+      "test_id": "1",
+      "test_classification": "Pass",
+      "num_trigger": "0"
+    }
+  ],
+  "standard_metrics": {
+    "coverage": {
+      "lines_total": 200,
+      "lines_covered": 49,
+      "branches_total": 110,
+      "branches_covered": 18,
+      "line": 0.245,
+      "branch": 0.164
+    },
+    "major_mutation": {
+      "generated": 318,
+      "covered": 318,
+      "killed": 258,
+      "score": 0.811
+    }
+  },
+  "seconds": 95.9,
+  "classes": [
+    {
+      "status": "ok",
+      "detected": false
+    }
+  ]
+}

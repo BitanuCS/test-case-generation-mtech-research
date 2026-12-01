@@ -1,0 +1,57 @@
+{
+  "bug": "Closure-58",
+  "setting": "assert5",
+  "detected": false,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "gen_seconds": 4.8,
+  "oracles": {
+    "prefixes": 37,
+    "with_focal_method": 37,
+    "predicted": 37
+  },
+  "tests": {
+    "written": 37,
+    "precompile_dropped": 27,
+    "kept_on_fixed": 2,
+    "false_alarms_removed": 35,
+    "assertions_commented_out": 0
+  },
+  "detection_rows": [
+    {
+      "project_id": "Closure",
+      "version_id": "58f",
+      "test_suite_source": "assert5",
+      "test_id": "1",
+      "test_classification": "Pass",
+      "num_trigger": "0"
+    }
+  ],
+  "standard_metrics": {
+    "coverage": {
+      "lines_total": 106,
+      "lines_covered": 8,
+      "branches_total": 54,
+      "branches_covered": 0,
+      "line": 0.075,
+      "branch": 0.0
+    },
+    "major_mutation": {
+      "generated": 93,
+      "covered": 93,
+      "killed": 91,
+      "score": 0.978
+    }
+  },
+  "seconds": 212.5,
+  "classes": [
+    {
+      "status": "ok",
+      "detected": false
+    }
+  ]
+}
