@@ -1,0 +1,19 @@
+{
+  "bug": "JacksonDatabind-24",
+  "setting": "assert5",
+  "detected": false,
+  "llm_calls": {
+    "fresh": 0,
+    "cached": 0
+  },
+  "model": "se2p/AsserT5 1/raw (CodeT5-large), greedy, Colab T4",
+  "input_tests": "EvoSuite tests of results/evosuite, TOGA's prefixes (scripts/toga_prepare.py)",
+  "error": "no test prefixes",
+  "seconds": 0.1,
+  "classes": [
+    {
+      "status": "error",
+      "detected": false
+    }
+  ]
+}

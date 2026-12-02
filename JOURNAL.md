@@ -264,6 +264,13 @@ The supervisor asked for comparisons with non-LLM and ML-based tools. Chosen: **
 - **Same failure found in A3Test's Lang-4, Lang-13, Math-2** (`Cannot remove` in their logs): they ran before the A3Test precompile filter was added (it came after Math-12). Their numbers need a rerun with the filter. No other tool's logs have it.
 - 26–27 Nov: full evaluation done for 37 bugs, **2 detected so far (Csv-4, JxPath-1)**. Still to redo (stopped on 27 Nov 00:15, user away): **Codec-5** (its first result ran across a laptop sleep, 10,490 s, so not trusted), **Cli-7** and **JacksonDatabind-24** (only the error text: the encode step had written `tokenize: 'test_method'` over "no EvoSuite tests" / "no test prefixes"; fixed in `assert5_predict.encode` and `inputs.jsonl`). To finish: `printf "Codec-5\nCli-7\nJacksonDatabind-24\n" > /tmp/redo.txt && python3 scripts/run_assert5.py evaluate /tmp/redo.txt` (finished bugs are skipped anyway, so `evaluate bugs/dev40.txt` also works). Codec-5's mutation step alone takes 10+ min.
 
+**AsserT5 result (dev40, finished 2 Dec 2026): 2/40 detected (Csv-4, JxPath-1)**, both also found by TOGA (TOGA 5/40; AsserT5 missed TOGA's Lang-19, Time-1, JacksonCore-8). Colab GPU 8 min for 4,917 prefixes; Mac evaluation ~10 h in total (Closure-169 68 min, Codec-5 34 min).
+- 4,917 tests written → 981 dropped by the compile filter → **1,905 kept** on the fixed version (39%).
+- No test survived for Lang-19, Gson-6, Chart-10. Cli-7: no EvoSuite tests; JacksonDatabind-24: no prefixes.
+- "Broken" detection for Cli-17 and Closure-169, the same as TOGA (and EvoSuite) on those bugs; no "Cannot remove" left in any AsserT5 log.
+- Mean line coverage 43% (34 bugs with a number), mean Major mutation score 0.73 (32 bugs).
+- Codec-5 redone on 2 Dec (2,021 s, no sleep): 12 kept, missed, line 47%, mutation 0.47; same test counts as the first try.
+
 **CAT-LM setup (24 Nov 2026; not run yet).** CAT-LM (Rao et al., ASE 2023, arXiv 2310.01602): 2.7B GPT-NeoX pretrained on aligned code + test files (`nikitharao/catlm`, 7.8 GB fp16). Too big for this Mac (8 GB RAM), so **generation runs on Google Colab (free T4 GPU)** and everything else on the Mac.
 - `scripts/run_catlm.py prepare bugs/dev40.txt` → `results/catlm/prompts.jsonl` (49 prompts: one per modified class; Closure-169 `EquivalenceMethod` skipped, not in the buggy version).
 - `colab/catlm_generate.ipynb` (user runs it: upload prompts, run all, download `generations.jsonl`; resumable).
