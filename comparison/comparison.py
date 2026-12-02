@@ -26,7 +26,8 @@ the date (India time), so earlier comparisons are never overwritten:
       09_mutation_rounds.png   mutant challenge: mutation score and coverage per round (AdverTest Fig. 2)
       10_coverage_vs_detection.png  buggy-method coverage per bug, detected or missed
       11_paired_per_bug.png    two frameworks only: per-bug scores, one against the other
-      summary.md               all numbers in tables, plus the lists of bugs
+      summary.md               all numbers in tables, plus the lists of bugs and the statistics
+      statistics.csv           first framework vs each other one: McNemar (detection), Wilcoxon + A12
       per_bug.csv              one row per bug and framework
 """
 import argparse
@@ -411,6 +412,7 @@ def main():
             "-" if k == "final_tests" and any(r.get(k) is None for r in R[s]) else fmt(avg(R[s], k), pct=False)
             for s in fws) + " |")
     md += md_extra
+    md += statistics(fws, common, by, out)
     md += ["", "## Which bugs", ""]
     md += [f"- **{lab} ({len(bugs)}):** {', '.join(bugs) or '-'}" for lab, bugs in overlap_lines]
     md += ["", f"## The {N} bugs compared", "", ", ".join(common), ""]
@@ -705,6 +707,139 @@ def more_graphs(fws, common, by, out, replay=True):
                 md.append(f"| {lab} | {len(pts)} | {hi_a} | {len(pts) - hi_a - hi_b} | {hi_b} |")
             save(fig, out / "11_paired_per_bug.png", f"Per bug: {name(a)} vs {name(b2)}",
                  f"One dot per bug. Below the diagonal = {name(a)} higher; above = {name(b2)} higher.")
+    return md
+
+
+# ---------------------------------------------------------------- statistics
+# Plain Python (no scipy on this Mac's main Python); checked against scipy 1.17 (TOGA's venv).
+def mcnemar_exact(b, c):
+    """Two-sided exact McNemar test (binomial on the discordant pairs b, c)."""
+    from math import comb
+    n = b + c
+    if n == 0:
+        return 1.0
+    k = min(b, c)
+    return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
+def wilcoxon_signed_rank(x, y):
+    """Two-sided Wilcoxon signed-rank test on pairs (x[i], y[i]); zero differences dropped.
+    Exact p-value from the permutation distribution of W+ given the (tie-averaged) ranks.
+    Returns (n_used, W_plus, p)."""
+    d = [a - b for a, b in zip(x, y) if abs(a - b) > 1e-12]
+    n = len(d)
+    if n == 0:
+        return 0, 0.0, 1.0
+    order = sorted(range(n), key=lambda i: abs(d[i]))
+    ranks = [0.0] * n
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and abs(abs(d[order[j + 1]]) - abs(d[order[i]])) < 1e-12:
+            j += 1
+        for k in range(i, j + 1):
+            ranks[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    w_plus = sum(r for r, v in zip(ranks, d) if v > 0)
+    r2 = [int(round(2 * r)) for r in ranks]                 # ranks are multiples of 0.5
+    total = sum(r2)
+    dist = [0] * (total + 1)                                 # number of sign patterns with 2*W+ = s
+    dist[0] = 1
+    for r in r2:
+        for t in range(total, r - 1, -1):
+            dist[t] += dist[t - r]
+    allp = 2 ** n
+    w2 = int(round(2 * w_plus))
+    lower = sum(dist[: w2 + 1]) / allp
+    upper = sum(dist[w2:]) / allp
+    return n, w_plus, min(1.0, 2 * min(lower, upper))
+
+
+def a12(x, y):
+    """Vargha-Delaney A12: probability that a value from x beats one from y (ties count half)."""
+    if not x or not y:
+        return None
+    gt = sum(1 for a in x for b in y if a > b)
+    eq = sum(1 for a in x for b in y if a == b)
+    return (gt + 0.5 * eq) / (len(x) * len(y))
+
+
+def pfmt(p):
+    return "<0.0001" if p < 0.0001 else f"{p:.4f}"
+
+
+def a12_size(a):
+    d = abs(a - 0.5)
+    return "negligible" if d < 0.06 else "small" if d < 0.14 else "medium" if d < 0.21 else "large"
+
+
+def holm(ps):
+    """Holm-Bonferroni adjusted p-values (same order as given)."""
+    m = len(ps)
+    order = sorted(range(m), key=lambda i: ps[i])
+    adj, run = [0.0] * m, 0.0
+    for rank, i in enumerate(order):
+        run = max(run, min(1.0, (m - rank) * ps[i]))
+        adj[i] = run
+    return adj
+
+
+STAT_MEASURES = [("major_mutation", "Major mutation score"), ("d4j_line_cov", "Line coverage, whole class"),
+                 ("d4j_branch_cov", "Branch coverage, whole class")]
+
+
+def statistics(fws, common, by, out):
+    """The first framework against each other one, on the same bugs. Writes statistics.csv and
+    returns markdown lines for summary.md."""
+    ref, others = fws[0], fws[1:]
+    rows_out, md = [], ["", f"## Statistics: {name(ref)} vs each other framework", "",
+                        "Paired per bug. **Bugs detected:** exact McNemar test on the bugs only one of the two "
+                        "caught. **Mutation / coverage:** Wilcoxon signed-rank test (two-sided, exact, "
+                        "zero differences dropped) on the bugs where both have a value, plus the Vargha-Delaney "
+                        "A12 effect size (> 0.5 = " + name(ref) + " higher; 0.56 / 0.64 / 0.71 = small / medium / "
+                        "large). p-values are Holm-corrected over the " + str(len(others)) + " comparisons of each "
+                        "measure; significant = corrected p < 0.05.", ""]
+    # detection
+    det = []
+    for s in others:
+        both = sum(1 for b in common if by[ref][b]["detected"] and by[s][b]["detected"])
+        only_ref = sum(1 for b in common if by[ref][b]["detected"] and not by[s][b]["detected"])
+        only_s = sum(1 for b in common if by[s][b]["detected"] and not by[ref][b]["detected"])
+        det.append((s, both, only_ref, only_s, mcnemar_exact(only_ref, only_s)))
+    adj = holm([d[-1] for d in det])
+    md += ["### Bugs detected", "",
+           f"| vs | Both | Only {name(ref)} | Only other | Neither | p | p (Holm) | Significant |",
+           "|---|---|---|---|---|---|---|---|"]
+    for (s, both, o1, o2, p), pa in zip(det, adj):
+        neither = len(common) - both - o1 - o2
+        md.append(f"| {name(s)} | {both} | {o1} | {o2} | {neither} | {pfmt(p)} | {pfmt(pa)} | "
+                  f"{'yes' if pa < 0.05 else 'no'} |")
+        rows_out.append({"measure": "bugs detected", "vs": s, "n": len(common), "both": both, "only_ref": o1,
+                         "only_other": o2, "p": p, "p_holm": pa, "a12": "", "effect": ""})
+    # continuous measures
+    for k, lab in STAT_MEASURES:
+        res = []
+        for s in others:
+            pb = [b for b in common if by[ref][b].get(k) is not None and by[s][b].get(k) is not None]
+            x = [by[ref][b][k] for b in pb]
+            y = [by[s][b][k] for b in pb]
+            n_used, w, p = wilcoxon_signed_rank(x, y)
+            a = a12(x, y)
+            res.append((s, len(pb), n_used, _mean(x), _mean(y), p, a))
+        adj = holm([r[5] for r in res])
+        md += ["", f"### {lab}", "",
+               f"| vs | Bugs | Non-tied | {name(ref)} mean | Other mean | p | p (Holm) | A12 | Effect | Significant |",
+               "|---|---|---|---|---|---|---|---|---|---|"]
+        for (s, nb, nu, mx, my, p, a), pa in zip(res, adj):
+            md.append(f"| {name(s)} | {nb} | {nu} | {100 * (mx or 0):.0f}% | {100 * (my or 0):.0f}% | {pfmt(p)} | "
+                      f"{pfmt(pa)} | {a:.2f} | {a12_size(a)} | {'yes' if pa < 0.05 else 'no'} |" if a is not None
+                      else f"| {name(s)} | {nb} | - | - | - | - | - | - | - | - |")
+            rows_out.append({"measure": lab, "vs": s, "n": nb, "both": "", "only_ref": "", "only_other": "",
+                             "p": p, "p_holm": pa, "a12": a, "effect": a12_size(a) if a is not None else ""})
+    with open(out / "statistics.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows_out[0]))
+        w.writeheader()
+        w.writerows(rows_out)
     return md
 
 

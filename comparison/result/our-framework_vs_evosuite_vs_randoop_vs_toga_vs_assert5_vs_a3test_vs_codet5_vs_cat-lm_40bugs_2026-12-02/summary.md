@@ -49,6 +49,58 @@ Each class's suite after up to k Fixer answers (last answer carried forward). Ev
 - **Our framework:** 6 bugs missed although the buggy method had 100% line coverage: Cli-7, Jsoup-18, Lang-4, Math-2, Math-12, Time-5
 - **EvoSuite:** 9 bugs missed although the buggy method had 100% line coverage: Chart-10, Chart-12, Chart-13, Cli-17, Cli-38, Codec-5, Math-2, Math-12, Math-34
 
+## Statistics: Our framework vs each other framework
+
+Paired per bug. **Bugs detected:** exact McNemar test on the bugs only one of the two caught. **Mutation / coverage:** Wilcoxon signed-rank test (two-sided, exact, zero differences dropped) on the bugs where both have a value, plus the Vargha-Delaney A12 effect size (> 0.5 = Our framework higher; 0.56 / 0.64 / 0.71 = small / medium / large). p-values are Holm-corrected over the 7 comparisons of each measure; significant = corrected p < 0.05.
+
+### Bugs detected
+
+| vs | Both | Only Our framework | Only other | Neither | p | p (Holm) | Significant |
+|---|---|---|---|---|---|---|---|
+| EvoSuite | 10 | 10 | 3 | 17 | 0.0923 | 0.0923 | no |
+| Randoop | 5 | 15 | 3 | 17 | 0.0075 | 0.0151 | yes |
+| TOGA | 5 | 15 | 0 | 20 | <0.0001 | 0.0002 | yes |
+| AsserT5 | 2 | 18 | 0 | 20 | <0.0001 | <0.0001 | yes |
+| A3Test | 0 | 20 | 0 | 20 | <0.0001 | <0.0001 | yes |
+| CodeT5 | 0 | 20 | 0 | 20 | <0.0001 | <0.0001 | yes |
+| CAT-LM | 0 | 20 | 0 | 20 | <0.0001 | <0.0001 | yes |
+
+### Major mutation score
+
+| vs | Bugs | Non-tied | Our framework mean | Other mean | p | p (Holm) | A12 | Effect | Significant |
+|---|---|---|---|---|---|---|---|---|---|
+| EvoSuite | 31 | 28 | 74% | 63% | 0.0247 | 0.0742 | 0.70 | medium | no |
+| Randoop | 34 | 34 | 74% | 73% | 0.7484 | 0.7484 | 0.53 | negligible | no |
+| TOGA | 30 | 30 | 72% | 46% | 0.0030 | 0.0119 | 0.76 | large | yes |
+| AsserT5 | 32 | 31 | 73% | 66% | 0.1587 | 0.3174 | 0.59 | small | no |
+| A3Test | 34 | 31 | 74% | 3% | <0.0001 | <0.0001 | 0.91 | large | yes |
+| CodeT5 | 34 | 30 | 74% | 7% | <0.0001 | <0.0001 | 0.89 | large | yes |
+| CAT-LM | 33 | 28 | 73% | 14% | <0.0001 | <0.0001 | 0.84 | large | yes |
+
+### Line coverage, whole class
+
+| vs | Bugs | Non-tied | Our framework mean | Other mean | p | p (Holm) | A12 | Effect | Significant |
+|---|---|---|---|---|---|---|---|---|---|
+| EvoSuite | 30 | 28 | 39% | 71% | 0.0006 | 0.0026 | 0.27 | large | yes |
+| Randoop | 32 | 29 | 40% | 44% | 0.2675 | 0.5351 | 0.47 | negligible | no |
+| TOGA | 33 | 31 | 40% | 66% | 0.0010 | 0.0029 | 0.30 | medium | yes |
+| AsserT5 | 33 | 33 | 40% | 34% | 0.9119 | 0.9119 | 0.53 | negligible | no |
+| A3Test | 34 | 31 | 39% | 0% | <0.0001 | <0.0001 | 0.94 | large | yes |
+| CodeT5 | 34 | 30 | 39% | 0% | <0.0001 | <0.0001 | 0.94 | large | yes |
+| CAT-LM | 33 | 29 | 40% | 4% | <0.0001 | <0.0001 | 0.89 | large | yes |
+
+### Branch coverage, whole class
+
+| vs | Bugs | Non-tied | Our framework mean | Other mean | p | p (Holm) | A12 | Effect | Significant |
+|---|---|---|---|---|---|---|---|---|---|
+| EvoSuite | 29 | 28 | 29% | 64% | 0.0004 | 0.0015 | 0.24 | large | yes |
+| Randoop | 31 | 26 | 31% | 33% | 0.6171 | 1.0000 | 0.49 | negligible | no |
+| TOGA | 32 | 32 | 30% | 57% | 0.0006 | 0.0018 | 0.28 | large | yes |
+| AsserT5 | 32 | 29 | 30% | 27% | 0.7777 | 1.0000 | 0.50 | negligible | no |
+| A3Test | 33 | 27 | 30% | 0% | <0.0001 | <0.0001 | 0.91 | large | yes |
+| CodeT5 | 33 | 27 | 30% | 0% | <0.0001 | <0.0001 | 0.91 | large | yes |
+| CAT-LM | 32 | 26 | 30% | 2% | <0.0001 | <0.0001 | 0.88 | large | yes |
+
 ## Which bugs
 
 - **Caught by at least one (26):** Chart-10, Chart-12, Cli-17, Cli-38, Collections-1, Compress-12, Csv-1, Csv-4, Gson-2, Gson-6, JacksonCore-2, JacksonCore-8, JacksonDatabind-24, Jsoup-18, Jsoup-7, JxPath-1, JxPath-3, Lang-19, Lang-23, Lang-9, Math-34, Math-42, Mockito-2, Mockito-9, Time-1, Time-5

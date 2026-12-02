@@ -56,33 +56,26 @@ Update it after every run.
 
 > **Scope decision (2 Dec 2026), paper 1:** compare our framework with **Randoop, EvoSuite, CodeT5, TOGA, A3Test, CAT-LM, AsserT5**, and **not EditAS** (checked 2 Dec, skipped: its paper never used Defects4J or bug detection — "we do not use compilability and bug detection as metrics" — and the retrieval step is not in its repo; code + 218 MB models + data are public on GitHub swf-cqu/EditAS / Google Drive if ever needed). **No** AdverTest, single-shot or other agentic tools in paper 1; they go in the next paper. The AdverTest / single-shot items below are therefore parked. **Bugs:** paper 1 uses only the 40 bugs of `bugs/dev40.txt` (user's decision, 2 Dec); the 158-unseen-bug run is not planned for paper 1. These 40 were used to find weaknesses and improve the framework, so the paper must say so (threat to validity), or add a small held-out check.
 
-### Runs
-- [x] Finish the last 12 bugs of the 40-bug set: done 17 Nov, 4/12 detected, 20/40 overall. **Note: Gemini's daily quota resets at midnight Pacific = 13:30 IST, not at our midnight.**
-- [x] EvoSuite on the 40 bugs: done on 17 Nov, 13/40 detected, no crashes.
-- [ ] **Single-shot AI** baseline on the 40.
-- [ ] **Ablations** on the 40: no-context, no-planner, no-fix, no-mutation.
-- [ ] **Realistic mode** on the 40, with and without the panel.
-- [x] **AdverTest set up** (17 Nov):
-  - its code is in `/Users/bitu/mtech-tools/advertest` and runs unchanged, except that it uses gemini-3.5-flash-lite instead of DeepSeek;
-  - it has its own patched copy of Defects4J (`defects4j-advertest`), so ours is untouched;
-  - it has a `timeout` replacement for macOS, and its own Python environment (`.venv`, old langchain).
-  - Driver: `scripts/run_advertest.py`. It records AdverTest's own verdict **and** our standard verdict: Defects4J `fix_test_suite.pl`, then `run_bug_detection.pl`, the same as for EvoSuite, plus the same coverage and Major metrics.
-  - ⚠️ AdverTest's own rule counts "tests don't compile on the buggy version" as **detected**, and it hides AI errors as "missed". That's why we also apply our own rule.
-- [ ] **AdverTest** on the same 40 bugs. **Not started.** The setup is tested up to real AI calls (Lang-9: 4 calls OK, then stopped on request; partial result deleted). Start with `python3 scripts/run_advertest.py bugs/dev40.txt`, or `scripts/run_next.sh` to run our remaining bugs first, then AdverTest.
-- [ ] Repeated runs (3×) for stability and statistics.
-- [ ] Then scale up to the 198-bug main set.
+### Paper 1 (updated 2 Dec 2026)
+- [x] Our framework on the 40 bugs: 20/40.
+- [x] Baselines on the 40 bugs: EvoSuite 13, Randoop 8, TOGA 5, AsserT5 2, A3Test 0, CodeT5 0, CAT-LM 0 (all complete; A3Test's 3 bugs redone with the compile filter on 2 Dec).
+- [x] EditAS checked: skipped (see the scope note above).
+- [x] EvoSuite extras (PIT, buggy-method coverage, tests, assertions): `results/evosuite_extras.log`.
+- [x] 8-tool comparison + graphs: `comparison/result/our-framework_vs_..._cat-lm_40bugs_2026-12-02`.
+- [x] Statistics: McNemar (detection), Wilcoxon + A12 (mutation, coverage), Holm-corrected, in the same folder.
+- [x] **Decided not to re-measure** the 11 bugs where Defects4J's coverage/Major step failed for at least one tool (5 of them ours: Jsoup-7, Jsoup-18, Lang-13, Mockito-2, Closure-169). Coverage and mutation are compared on the 29 bugs measured for all tools; detection on all 40. Say this in the paper.
+- [ ] Write the paper: results section (table, graphs, statistics), declared adaptations per tool, threats to validity (40 dev bugs used during development; EvoSuite difference not significant, McNemar p=0.09; one AI model; measurement gaps), update intro numbers.
+- [ ] Optional, decide early (days of Gemini quota): ablations on the 40 (no-context, no-planner, no-fix, no-mutation); repeated runs (2 more) for stability.
+- [ ] Optional, no AI: test smells (tsDetect) and readability; Randoop extras (PIT, buggy-method coverage).
 
-### Measurements, after the runs (no AI needed)
-- [ ] **EvoSuite extras** from its saved tests (`results/evosuite/<bug>/evosuite_tests.tar.bz2`): PIT score, buggy-method coverage (JaCoCo), number of tests and assertions. Run this after EvoSuite finishes, never at the same time (memory).
-- [ ] Statistical tests (Wilcoxon, A12).
-- [ ] Test smells (tsDetect) and readability.
-- [ ] Similarity to the developers' tests (memorisation check).
-- [ ] A hand check of some surviving mutants (are they really equivalent?).
+### Parked for paper 2
+- AdverTest on the 40 bugs (set up 17 Nov, 3 bugs run before a fix; driver `scripts/run_advertest.py`, own Defects4J copy `defects4j-advertest`; its own verdict counts "doesn't compile on buggy" as detected, so we also apply the standard rule).
+- Single-shot AI baseline; realistic mode (with/without panel); other agentic tools.
+- The 158 unseen bugs (`bugs/main.txt` minus dev40) and GrowingBugs (contamination check).
+- Similarity to developers' tests (memorisation), hand check of surviving mutants, HumanEvalJava (CANDOR's dataset).
 
-### Optional
-- [ ] Randoop baseline (built into Defects4J).
-- [ ] Our framework on CANDOR's dataset (HumanEvalJava).
-- [ ] Newer bugs the AI hasn't seen (GrowingBugs), as a contamination check.
+### Housekeeping
+- [x] 2 Dec: deleted the 8.8 GB AsserT5 pickled checkpoint (`mtech-tools/assert5/ckpt/model-best-1-raw.pt`); the 3.1 GB safetensors copy stays and is what the code uses; Colab downloads its own copy from Hugging Face (`se2p/AsserT5`, `1/raw/model-best.pt`).
 
 ---
 
@@ -300,6 +293,10 @@ The supervisor asked for comparisons with non-LLM and ML-based tools. Chosen: **
 - **Rule added to comparison.py:** a tool that ended a bug with no usable test gets 0 for coverage and Major mutation on that bug (its suite covers and kills nothing); otherwise CodeT5/CAT-LM/A3Test would be compared on 1–7 bugs only. Measures missing for other reasons stay missing, and that bug leaves that measure for every tool (11 bugs out for mutation and line coverage). These gaps are Defects4J measurement failures, not tool results: ours on Jsoup-7, Jsoup-18, Lang-13, Mockito-2, Closure-169 (Major's compile.gen.tests failed); EvoSuite on Codec-1, Codec-5, Collections-1; TOGA/AsserT5 mutation on JacksonCore-2; everyone on Cli-17; Chart-10 has 0 mutants. **Could be re-measured later** to get closer to 40 bugs.
 - `summarize.py`: baselines' kept-test count now read from `tests.kept_on_fixed`; Randoop reports no count, shown as "-". Graph 04 is a project × tool grid when more than 3 tools; long subtitles wrap.
 - Time per bug: TOGA's 3,169 s average is mostly Codec-5 (32,000 s in Major).
+- **Statistics (added 2 Dec, in the same folder: summary.md + statistics.csv).** Ours vs each tool, paired per bug, Holm-corrected over 7 comparisons. Detection: exact McNemar; mutation/coverage: exact Wilcoxon signed-rank + Vargha-Delaney A12. Plain-Python code in comparison.py, checked equal to scipy 1.17 (300 random cases without ties, 100 with ties by full enumeration, all McNemar cases 0–14).
+  - **Bugs detected:** significant vs Randoop (p=0.015), TOGA, AsserT5, A3Test, CodeT5, CAT-LM. **Not significant vs EvoSuite (10 only-ours vs 3 only-EvoSuite, p=0.092)** — 40 bugs give little power; must be stated honestly.
+  - **Major mutation:** significant vs TOGA (A12 0.76, large) and the three trained-model tools; vs EvoSuite medium effect (A12 0.70) but p=0.074 after Holm; vs Randoop and AsserT5 no difference.
+  - **Coverage (whole class):** EvoSuite and TOGA significantly HIGHER than ours (A12 0.24–0.30, large/medium); no difference vs Randoop/AsserT5. Supports "coverage is not detection".
 
 ## 6c. GitHub
 
