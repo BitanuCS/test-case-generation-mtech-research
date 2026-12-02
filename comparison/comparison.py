@@ -58,15 +58,21 @@ NAMES = {
     "no-context": "No context", "no-planner": "No planner", "no-fix": "No fix loop", "no-mutation": "No mutation",
     "realistic": "Realistic mode", "realistic-no-panel": "Realistic, no panel", "randoop": "Randoop",
     "full-repeat2": "Our framework (run 2)", "full-repeat3": "Our framework (run 3)",
+    "toga": "TOGA", "assert5": "AsserT5", "a3test": "A3Test", "codet5": "CodeT5", "catlm": "CAT-LM",
 }
 COLORS = {  # validated categorical palette (colour-blind safe in adjacent pairs)
     "full": "#2a78d6", "evosuite": "#eb6834", "advertest": "#1baf7a", "single-shot": "#eda100",
     "no-context": "#e87ba4", "no-planner": "#008300", "no-fix": "#6250d6", "no-mutation": "#e34948",
     "realistic": "#1baf7a", "realistic-no-panel": "#e87ba4", "randoop": "#6250d6",
+    # paper-1 baselines: the 8 palette hues, one per tool
+    "toga": "#1baf7a", "assert5": "#eda100", "a3test": "#e87ba4", "codet5": "#008300", "catlm": "#e34948",
 }
 EXTRA = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 INK, MUTED, GRID = "#1b2230", "#5b6577", "#e6e9ef"
 NEUTRAL_BOTH, NEUTRAL_NONE = "#52514e", "#c9ced8"
+
+# suite measures that are 0 (not missing) when a tool kept no test for a bug
+ZERO_IF_NO_TESTS = ("d4j_line_cov", "d4j_branch_cov", "major_mutation")
 
 # percentage measures: (key in summarize rows, label)
 PCT = [
@@ -108,12 +114,16 @@ def style(ax, xgrid=True):
 
 def save(fig, path, title, subtitle=None):
     """Title (and subtitle) in a fixed band at the top of the figure, plot below it."""
+    import textwrap
     h = fig.get_figheight()
-    band = (0.85 if subtitle else 0.55) / h          # inches reserved for the title lines
+    # long subtitles wrap to the figure width (otherwise the saved image grows sideways)
+    sub = textwrap.wrap(subtitle, max(40, int(fig.get_figwidth() * 15))) if subtitle else []
+    band = (0.55 + 0.17 * len(sub) + (0.13 if sub else 0)) / h   # inches reserved for the title lines
     fig.subplots_adjust(top=1 - band)
     fig.text(0.01, 1 - 0.08 / h, title, ha="left", va="top", fontsize=13, fontweight="bold", color=INK)
-    if subtitle:
-        fig.text(0.01, 1 - 0.42 / h, subtitle, ha="left", va="top", fontsize=9, color=MUTED)
+    if sub:
+        fig.text(0.01, 1 - 0.42 / h, "\n".join(sub), ha="left", va="top", fontsize=9, color=MUTED,
+                 linespacing=1.3)
     fig.savefig(path, dpi=160, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
@@ -144,6 +154,14 @@ def main():
 
     only = set(Path(args.bugs).read_text().split()) if args.bugs else None
     rows = [r for r in load_rows(only) if r["setting"] in fws]
+    # A tool that ended a bug with NO usable test gets 0 for the suite measures on that bug (its suite
+    # covers and kills nothing). Measures missing for other reasons (e.g. Defects4J could not measure
+    # a bug for any tool, like Cli-17) stay missing and that bug is left out of that measure.
+    for r in rows:
+        if r.get("no_tests"):
+            for k in ZERO_IF_NO_TESTS:
+                if r.get(k) is None:
+                    r[k] = 0.0
     by = {s: {r["bug"]: r for r in rows if r["setting"] == s} for s in fws}
     for s in fws:
         if not by[s]:
@@ -158,7 +176,8 @@ def main():
     folder = args.name or ("_vs_".join(slug(s) for s in fws) + f"_{N}bugs_{TODAY}")
     out = OUT_ROOT / folder
     out.mkdir(parents=True, exist_ok=True)
-    note = f"Same {N} Defects4J bugs for every framework; same Defects4J scripts judge all of them."
+    note = (f"Same {N} Defects4J bugs for every framework; same Defects4J scripts judge all of them."
+            + (" No usable test = 0% coverage/mutation." if any(r.get("no_tests") for r in rows) else ""))
 
     # ---------- 01 bugs detected ----------
     fig, ax = plt.subplots(figsize=(7.5, 0.55 * len(fws) + 1.2))
@@ -246,10 +265,37 @@ def main():
 
     # ---------- 04 per project ----------
     projects = sorted({b.rsplit("-", 1)[0] for b in common})
+    if len(fws) > 3:
+        # many frameworks: a grid (project x framework) with "detected/bugs" in each cell; the
+        # framework's colour gets stronger the larger the share it detected
+        from matplotlib.colors import to_rgb
+        fig, ax = plt.subplots(figsize=(1.25 * len(fws) + 2.2, 0.42 * len(projects) + 1.3))
+        for j, p in enumerate(projects):
+            pb = [b for b in common if b.rsplit("-", 1)[0] == p]
+            for i, s in enumerate(fws):
+                d = sum(by[s][b]["detected"] for b in pb)
+                share = d / len(pb)
+                if d:
+                    rgb = [1 - (1 - c) * (0.3 + 0.7 * share) for c in to_rgb(color(s, i))]
+                    ax.add_patch(plt.Rectangle((i + 0.06, j + 0.08), 0.88, 0.84, color=rgb, linewidth=0))
+                else:
+                    ax.add_patch(plt.Rectangle((i + 0.06, j + 0.08), 0.88, 0.84, color="#f1f3f6", linewidth=0))
+                ax.text(i + 0.5, j + 0.5, f"{d}/{len(pb)}", ha="center", va="center", fontsize=8.5,
+                        color=("white" if share > 0.55 else INK) if d else MUTED,
+                        fontweight="bold" if d else "normal")
+        ax.set_xlim(0, len(fws))
+        ax.set_ylim(len(projects), 0)
+        ax.set_xticks([i + 0.5 for i in range(len(fws))], [name(s) for s in fws], color=INK, fontsize=9)
+        ax.xaxis.tick_top()
+        ax.set_yticks([j + 0.5 for j in range(len(projects))], projects, fontsize=9, color=INK)
+        style(ax, xgrid=False)
+        ax.spines["bottom"].set_visible(False)
+        save(fig, out / "04_per_project.png", "Bugs detected per project",
+             "Each cell: bugs detected / bugs of that project in the comparison. Stronger colour = larger share.")
     h = 0.8 / len(fws)
-    fig, ax = plt.subplots(figsize=(8, 0.45 * len(projects) * len(fws) + 1.4))
+    fig, ax = plt.subplots(figsize=(8, 0.45 * len(projects) * len(fws) + 1.4)) if len(fws) <= 3 else (None, None)
     maxn = 0
-    for j, p in enumerate(projects):
+    for j, p in enumerate(projects if len(fws) <= 3 else []):
         pb = [b for b in common if b.rsplit("-", 1)[0] == p]
         maxn = max(maxn, len(pb))
         for i, s in enumerate(fws):
@@ -257,16 +303,17 @@ def main():
             y = j + i * h
             ax.barh(y, d, height=h * 0.9, color=color(s, i))
             ax.text(d + 0.05, y, str(d), va="center", fontsize=8.5, color=INK)
-    ax.set_yticks([j + h * (len(fws) - 1) / 2 for j in range(len(projects))],
-                  [f"{p} ({sum(1 for b in common if b.rsplit('-', 1)[0] == p)})" for p in projects],
-                  color=INK, fontsize=9.5)
-    ax.invert_yaxis()
-    ax.set_xlim(0, maxn + 0.6)
-    ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
-    style(ax)
-    legend(ax, fws)
-    save(fig, out / "04_per_project.png", "Bugs detected per project",
-         "Number in brackets = bugs of that project in the comparison.")
+    if len(fws) <= 3:
+        ax.set_yticks([j + h * (len(fws) - 1) / 2 for j in range(len(projects))],
+                      [f"{p} ({sum(1 for b in common if b.rsplit('-', 1)[0] == p)})" for p in projects],
+                      color=INK, fontsize=9.5)
+        ax.invert_yaxis()
+        ax.set_xlim(0, maxn + 0.6)
+        ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
+        style(ax)
+        legend(ax, fws)
+        save(fig, out / "04_per_project.png", "Bugs detected per project",
+             "Number in brackets = bugs of that project in the comparison.")
 
     # ---------- 05 per bug ----------
     fig, ax = plt.subplots(figsize=(1.4 * len(fws) + 2.2, 0.24 * N + 1.2))
@@ -358,7 +405,11 @@ def main():
         md.append(f"| 1st try: {lab} | " + " | ".join(fmt(avg(R[s], k)) for s in fws) + " |")
     for k, lab in [("final_tests", "Valid tests per bug"), ("oracles_per_test", "Assertions per test"),
                    ("ai_calls", "AI calls per bug"), ("tokens", "Tokens per bug"), ("seconds", "Seconds per bug")]:
-        md.append(f"| {lab} | " + " | ".join(fmt(avg(R[s], k), pct=False) for s in fws) + " |")
+        # "-" when the tool does not report this number for some of its bugs (e.g. Randoop's test count):
+        # an average over only the bugs where it happens to be 0 would mislead
+        md.append(f"| {lab} | " + " | ".join(
+            "-" if k == "final_tests" and any(r.get(k) is None for r in R[s]) else fmt(avg(R[s], k), pct=False)
+            for s in fws) + " |")
     md += md_extra
     md += ["", "## Which bugs", ""]
     md += [f"- **{lab} ({len(bugs)}):** {', '.join(bugs) or '-'}" for lab, bugs in overlap_lines]

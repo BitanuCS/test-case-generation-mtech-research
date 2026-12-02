@@ -54,7 +54,7 @@ Update it after every run.
 
 ## 4. What is still missing (to do)
 
-> **Scope decision (2 Dec 2026), paper 1:** compare our framework with **Randoop, EvoSuite, CodeT5, TOGA, A3Test, CAT-LM, AsserT5**, and **EditAS** if it can be set up. **No** AdverTest, single-shot or other agentic tools in paper 1; they go in the next paper. The AdverTest / single-shot items below are therefore parked. **Bugs:** paper 1 uses only the 40 bugs of `bugs/dev40.txt` (user's decision, 2 Dec); the 158-unseen-bug run is not planned for paper 1. These 40 were used to find weaknesses and improve the framework, so the paper must say so (threat to validity), or add a small held-out check.
+> **Scope decision (2 Dec 2026), paper 1:** compare our framework with **Randoop, EvoSuite, CodeT5, TOGA, A3Test, CAT-LM, AsserT5**, and **not EditAS** (checked 2 Dec, skipped: its paper never used Defects4J or bug detection — "we do not use compilability and bug detection as metrics" — and the retrieval step is not in its repo; code + 218 MB models + data are public on GitHub swf-cqu/EditAS / Google Drive if ever needed). **No** AdverTest, single-shot or other agentic tools in paper 1; they go in the next paper. The AdverTest / single-shot items below are therefore parked. **Bugs:** paper 1 uses only the 40 bugs of `bugs/dev40.txt` (user's decision, 2 Dec); the 158-unseen-bug run is not planned for paper 1. These 40 were used to find weaknesses and improve the framework, so the paper must say so (threat to validity), or add a small held-out check.
 
 ### Runs
 - [x] Finish the last 12 bugs of the 40-bug set: done 17 Nov, 4/12 detected, 20/40 overall. **Note: Gemini's daily quota resets at midnight Pacific = 13:30 IST, not at our midnight.**
@@ -293,6 +293,13 @@ The supervisor asked for comparisons with non-LLM and ML-based tools. Chosen: **
 - Cli-17 coverage/mutation = None, as for every other tool on Cli-17 (Defects4J side, not CAT-LM).
 - Same picture as A3Test (1/68 kept after the 2 Dec fix; 6/68 before) and CodeT5 (3/59 kept): small models trained on file pairs write plausible Java but rarely code that compiles against a real project's API.
   - Restarted on 22 Nov ~13:00 IST with 34 bugs to go (the 6 finished bugs are unaffected).
+
+**2 Dec 2026, paper-1 comparison: our framework vs the 7 baselines, 40 bugs** (`comparison/result/our-framework_vs_evosuite_vs_randoop_vs_toga_vs_assert5_vs_a3test_vs_codet5_vs_cat-lm_40bugs_2026-12-02`):
+- **Bugs detected:** ours 20 (50%), EvoSuite 13 (32%), Randoop 8 (20%), TOGA 5 (12%), AsserT5 2 (5%), A3Test / CodeT5 / CAT-LM 0. Caught by at least one tool: 26/40; by none: 14. **Only ours: 9** (Cli-17, Cli-38, Collections-1, Compress-12, Csv-1, Gson-6, JacksonDatabind-24, Math-34, Mockito-9); only EvoSuite 3 (JxPath-3, Math-42, Time-5); only Randoop 3 (Chart-12, Jsoup-7, Jsoup-18); TOGA/AsserT5 found nothing the others missed.
+- **Major mutation (29 bugs):** ours 72%, Randoop 73%, AsserT5 65%, EvoSuite 63%, TOGA 46%, CAT-LM 14%, CodeT5 5%, A3Test 3%. **Line coverage, whole class (29 bugs):** EvoSuite 70%, TOGA 62%, Randoop 41%, ours 40%, AsserT5 32%, CAT-LM 2%, CodeT5/A3Test 0%. Ours targets the changed methods, so lower whole-class coverage but the most bugs caught.
+- **Rule added to comparison.py:** a tool that ended a bug with no usable test gets 0 for coverage and Major mutation on that bug (its suite covers and kills nothing); otherwise CodeT5/CAT-LM/A3Test would be compared on 1–7 bugs only. Measures missing for other reasons stay missing, and that bug leaves that measure for every tool (11 bugs out for mutation and line coverage). These gaps are Defects4J measurement failures, not tool results: ours on Jsoup-7, Jsoup-18, Lang-13, Mockito-2, Closure-169 (Major's compile.gen.tests failed); EvoSuite on Codec-1, Codec-5, Collections-1; TOGA/AsserT5 mutation on JacksonCore-2; everyone on Cli-17; Chart-10 has 0 mutants. **Could be re-measured later** to get closer to 40 bugs.
+- `summarize.py`: baselines' kept-test count now read from `tests.kept_on_fixed`; Randoop reports no count, shown as "-". Graph 04 is a project × tool grid when more than 3 tools; long subtitles wrap.
+- Time per bug: TOGA's 3,169 s average is mostly Codec-5 (32,000 s in Major).
 
 ## 6c. GitHub
 

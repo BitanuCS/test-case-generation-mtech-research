@@ -45,7 +45,14 @@ def load_rows(only=None):
             "generated_tests": sum(c.get("generated_tests", 0) for c in r.get("classes", [])),
             "first_compiles": _mean([int(c["first_compiles"]) for c in r.get("classes", [])
                                      if "first_compiles" in c]),
-            "final_tests": sum(c.get("final_tests", 0) for c in classes),
+            # baselines (TOGA, AsserT5, A3Test, CodeT5, CAT-LM) report kept tests per bug, not per class
+            "final_tests": (0 if not classes                       # no usable test for this bug
+                            else sum(c.get("final_tests", 0) for c in classes)
+                            if any("final_tests" in c for c in classes)
+                            else (r.get("tests") or {}).get("kept_on_fixed", 0) if "tests" in r
+                            else None),        # None = the tool's report has no test count (Randoop)
+            # True when the tool ended with NO usable test for this bug (no suite / nothing kept)
+            "no_tests": (not classes) or ("tests" in r and not (r.get("tests") or {}).get("kept_on_fixed")),
             "false_alarms": sum(len(c.get("false_alarms", [])) for c in classes),
             "bug_encoding_tests": sum(len(c.get("bug_encoding_tests", [])) for c in classes),
             "line_cov": _mean(cov_line),
