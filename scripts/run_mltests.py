@@ -218,6 +218,9 @@ def one(bug, tool):
         return finish(report, out, work, log, t)
     report["tests"].update(kept_on_fixed=kept, removed_on_fixed=written + bad_name - kept,
                            assertions_commented_out=flaky)
+    if "Cannot remove" in log.read_text(errors="replace"):
+        report["error"] = "fix_test_suite.pl could not remove a broken test (kept count not reliable)"
+        return finish(report, out, work, log, t)
     if arch.exists():
         shutil.copy(arch, out / f"{tool}_tests_kept.tar.bz2")    # the suite after fix_test_suite
     if not kept:
